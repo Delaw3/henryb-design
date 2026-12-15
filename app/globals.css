@@ -1,0 +1,178 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens — HenryB Designs
+   Warm ivory paper, deep ink, and the studio's own orange held back
+   for small accents. No gradients, no SaaS shadows.
+------------------------------------------------------------------- */
+@theme {
+  --color-ink: #171310;
+  --color-espresso: #2f2116;
+  --color-bark: #552904;
+  --color-ember: #b4521a;
+  --color-flame: #fc7b01;
+  --color-ivory: #f8f3ea;
+  --color-paper: #fdfaf5;
+  --color-sand: #efe6d7;
+  --color-stone: #6f6459;
+  --color-line: #e2d7c6;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-kenburns: kenburns 9s var(--ease-luxe) forwards;
+  --animate-rise: rise 0.9s var(--ease-luxe) both;
+
+  @keyframes kenburns {
+    from { transform: scale(1.06); }
+    to { transform: scale(1); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-ivory text-ink font-sans antialiased;
+    font-feature-settings: "ss01" 1;
+  }
+
+  ::selection {
+    background-color: var(--color-flame);
+    color: #ffffff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: -0.01em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 3px;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page gutter, shared by every section */
+  .shell {
+    @apply mx-auto w-full max-w-[86rem] px-5 sm:px-8 lg:px-12;
+  }
+
+  .eyebrow {
+    @apply text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-stone;
+  }
+
+  .eyebrow-light {
+    @apply text-[0.68rem] font-semibold uppercase tracking-[0.32em] text-ivory/60;
+  }
+
+  .display-xl {
+    font-size: clamp(2.6rem, 6.4vw, 5.6rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .display-lg {
+    font-size: clamp(2.1rem, 4.4vw, 3.7rem);
+    line-height: 1.04;
+  }
+
+  .display-md {
+    font-size: clamp(1.6rem, 2.6vw, 2.35rem);
+    line-height: 1.12;
+  }
+
+  .prose-editorial {
+    @apply text-[0.98rem] leading-[1.75] text-espresso/75;
+  }
+
+  /* Buttons — square edges, letterspaced, quiet */
+  .btn {
+    @apply inline-flex items-center justify-center gap-3 border px-7 py-4 text-[0.7rem] font-semibold uppercase tracking-[0.22em] transition-colors duration-300;
+  }
+
+  .btn-dark {
+    @apply border-ink bg-ink text-ivory hover:border-ember hover:bg-ember;
+  }
+
+  .btn-light {
+    @apply border-ivory bg-ivory text-ink hover:border-flame hover:bg-flame hover:text-ink;
+  }
+
+  .btn-outline-dark {
+    @apply border-ink/25 bg-transparent text-ink hover:border-ink hover:bg-ink hover:text-ivory;
+  }
+
+  .btn-outline-light {
+    @apply border-ivory/35 bg-transparent text-ivory hover:border-ivory hover:bg-ivory hover:text-ink;
+  }
+
+  /* Editorial text link with an animated rule */
+  .link-rule {
+    @apply relative inline-flex items-center gap-3 text-[0.7rem] font-semibold uppercase tracking-[0.22em];
+  }
+
+  .link-rule::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.45rem;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0.999);
+    transform-origin: left;
+    opacity: 0.35;
+    transition: opacity 0.3s var(--ease-luxe), transform 0.4s var(--ease-luxe);
+  }
+
+  .link-rule:hover::after {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  .media-frame {
+    @apply relative overflow-hidden bg-sand;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Lightbox chrome matched to the studio palette */
+.yarl__root {
+  --yarl__color_backdrop: rgba(18, 15, 12, 0.94);
+  --yarl__color_button: rgba(248, 243, 234, 0.75);
+  --yarl__color_button_active: #f8f3ea;
+}
