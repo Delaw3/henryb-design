@@ -14,8 +14,8 @@ const LAYOUT = [
 
 const RATIOS = ["aspect-[4/3]", "aspect-[3/4]", "aspect-[3/4]", "aspect-[4/3]"];
 
-export default function FeaturedProjects() {
-  const featured = getFeaturedProjects(4);
+export default async function FeaturedProjects() {
+  const featured = await getFeaturedProjects(4);
 
   return (
     <section id="projects" className="scroll-mt-24 py-20 sm:py-28">

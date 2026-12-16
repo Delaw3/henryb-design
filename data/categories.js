@@ -6,13 +6,13 @@ import {
 } from "@/data/categoryLabels";
 
 /**
- * Server-side category helpers: labels plus live counts from the data layer.
- * Client Components should import from `@/data/categoryLabels` instead, so the
- * portfolio records never end up in the browser bundle.
+ * Server-side category helpers: the fixed label list plus live counts from
+ * MongoDB. Client Components should import from `@/data/categoryLabels`
+ * instead, so the database layer never reaches the browser bundle.
  */
 
-export function getProjectCategories() {
-  const counts = getCategoryCounts();
+export async function getProjectCategories() {
+  const counts = await getCategoryCounts();
 
   return CATEGORY_DEFINITIONS.map((category) => ({
     ...category,
@@ -21,12 +21,15 @@ export function getProjectCategories() {
 }
 
 /** Filter options including the "all" entry, with counts. */
-export function getFilterOptions() {
-  return [
-    { slug: "all", label: ALL_LABEL, count: getTotalProjectCount() },
-    ...getProjectCategories(),
-  ];
+export async function getFilterOptions() {
+  const [total, categories] = await Promise.all([
+    getTotalProjectCount(),
+    getProjectCategories(),
+  ]);
+
+  return [{ slug: "all", label: ALL_LABEL, count: total }, ...categories];
 }
 
 export { ALL_LABEL, CATEGORY_DEFINITIONS, getCategoryLabel };
+
 

@@ -1,6 +1,9 @@
 import ProjectsGallery from "@/components/projects/ProjectsGallery";
 import { getFilterOptions } from "@/data/categories";
-import { getAllProjects, getTotalProjectCount } from "@/lib/projects";
+import { getAllProjects } from "@/lib/projects";
+
+// Rebuild the portfolio page from MongoDB at most once per minute.
+export const revalidate = 60;
 
 export const metadata = {
   title: "The Portfolio",
@@ -9,10 +12,12 @@ export const metadata = {
   alternates: { canonical: "/projects" },
 };
 
-export default function ProjectsPage() {
-  const projects = getAllProjects();
-  const filters = getFilterOptions();
-  const total = getTotalProjectCount();
+export default async function ProjectsPage() {
+  const [projects, filters] = await Promise.all([
+    getAllProjects(),
+    getFilterOptions(),
+  ]);
+  const total = projects.length;
 
   return (
     <>

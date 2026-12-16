@@ -4,9 +4,9 @@ import { navigation, siteSettings } from "@/data/siteSettings";
 import { getTotalProjectCount } from "@/lib/projects";
 import { ArrowUpRight, Facebook, Instagram, Mail, MapPin, Phone } from "@/components/ui/icons";
 
-export default function Footer() {
+export default async function Footer() {
   const year = new Date().getFullYear();
-  const total = getTotalProjectCount();
+  const total = await getTotalProjectCount();
 
   return (
     <footer className="border-t border-ivory/10 bg-ink text-ivory/70">
