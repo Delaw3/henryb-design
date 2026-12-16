@@ -6,11 +6,16 @@ import { siteSettings } from "@/data/siteSettings";
  * Quiet credibility strip under the hero: facts already true of the studio,
  * derived from the data layer and site settings.
  */
-export default function StudioStrip() {
+export default async function StudioStrip() {
+  const [totalProjects, categories] = await Promise.all([
+    getTotalProjectCount(),
+    getProjectCategories(),
+  ]);
+
   const stats = [
     { value: String(siteSettings.founded), label: "Studio founded" },
-    { value: String(getTotalProjectCount()), label: "Projects in the archive" },
-    { value: String(getProjectCategories().length), label: "Design disciplines" },
+    { value: String(totalProjects), label: "Projects in the archive" },
+    { value: String(categories.length), label: "Design disciplines" },
     { value: "CAC", label: "Registered in Nigeria" },
   ];
 

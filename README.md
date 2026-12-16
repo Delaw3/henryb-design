@@ -1,83 +1,92 @@
 # HenryB Designs — Website
 
 The studio website for **HenryB Designs Ltd**, an interior architecture and home-finishing
-business in Awka, Nigeria. Rebuilt on **Next.js 16 (App Router)** with a redesigned, editorial
-interface.
+business in Awka, Nigeria. Built on **Next.js 16 (App Router)** with a MongoDB Atlas backend.
 
 ## Stack
 
-- Next.js 16 (App Router, JavaScript)
-- React 19, Server Components by default
-- Tailwind CSS v4 (via `@tailwindcss/postcss`)
-- Framer Motion for reveals and the mobile drawer
-- `yet-another-react-lightbox` for the portfolio lightbox
-- Portfolio photography served from the existing Supabase Storage bucket
+- Next.js 16 (App Router, JavaScript) · React 19 · Server Components by default
+- MongoDB Atlas + Mongoose 9 (database `henryb`)
+- Tailwind CSS v4 (via `@tailwindcss/postcss`), Framer Motion, `yet-another-react-lightbox`
+- Photography served from the existing Supabase Storage bucket
 
-## Phase 1 scope
-
-This repository is the **frontend migration** only. The portfolio still reads from a local data
-source; there is no database, no API routes, no authentication and no admin panel yet.
-
-Phase 2 will introduce MongoDB Atlas + Mongoose behind the same data-access layer
-(`lib/projects.js`), so components will not change when the source becomes a database.
-
-## Getting started
-
-```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # production build
-npm start        # run the production build
-npm run lint
-```
-
-Node 20.9 or newer is required.
-
-## Project structure
+## Architecture
 
 ```
-app/
-  layout.jsx            Global chrome, fonts, metadata
-  page.jsx              Home: hero, featured work, services, studio, CAC, contact
-  projects/page.jsx     Portfolio (155 records, 11 categories)
-  contact/page.jsx      Contact details + enquiry form (composes an email)
-  not-found.jsx  sitemap.js  robots.js
-components/
-  layout/               Navbar, Footer, WhatsApp shortcut
-  home/                 Hero, StudioStrip, FeaturedProjects, Services, About, CAC, ContactCta
-  projects/             ProjectsGallery, ProjectCard, Pagination
-  shared/               ProjectMedia, CertificateModal
-  contact/              ContactForm
-  ui/                   Icons, Reveal
-data/
-  projectsData.js       The 155 portfolio records (moved verbatim from Vite)
-  categories.js         The 11 categories, labels and counts
-  siteSettings.js       Studio details, contact info, hero slides, services
+app/            App Router pages + POST /api/inquiries
+components/     UI (server components; client only where interaction is needed)
 lib/
-  projects.js           Data-access layer — the only place that reads raw data
-public/images/          Logos
+  mongodb.js    cached Mongoose connection (server-only)
+  projects.js   data-access layer used by every page/component
+  rate-limit.js persistent, MongoDB-backed rate limiting
+models/         Project · Category · Inquiry · SiteSetting (+ RateLimit)
+scripts/        db-extract.mjs · db-seed.mjs · db-verify.mjs
+data/           original dataset, seed JSON, category labels, static site settings
 ```
 
-## Data model
-
-`lib/projects.js` normalises every record to a stable shape:
+`lib/projects.js` maps MongoDB documents to the same plain shape the UI has always used:
 
 ```js
 { id, key, slug, title, description, image, category, featured, position }
 ```
 
-`key`/`slug` are derived from the image path, which is unique for all 155 records. This replaces
-the duplicated legacy numeric IDs (76, 88, 103, 126) that previously caused React key warnings.
-
-Components consume `getAllProjects()`, `getFeaturedProjects()`, `getProjectsByCategory()`,
-`getProjectCategories()` and friends — never `data/projectsData.js` directly.
+`key` and `slug` are identical (derived from the image path) and remain the identifier used by
+deep links such as `/projects?project=<key>`.
 
 ## Environment
 
-`NEXT_PUBLIC_SITE_URL` optionally overrides the canonical site URL used for metadata,
-`sitemap.xml` and `robots.txt` (defaults to the Vercel deployment URL).
+`.env.local` (never committed — ignored by Git):
 
-## Deployment
+```
+MONGODB_URI=mongodb+srv://<user>:<password>@<cluster>.mongodb.net/henryb
+# optional
+MONGODB_DB=henryb
+RATE_LIMIT_SALT=<random string>
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+```
 
-Deploys to Vercel with no extra configuration. The Vite-era `vercel.json` has been removed;
-Vercel detects Next.js automatically.
+Add the same variables in **Vercel → Project → Settings → Environment Variables** for
+**Production** and **Preview**, and keep them available to the build step — the homepage and
+portfolio are prerendered/ISR, so the build connects to Atlas. Use a database user scoped to
+`readWrite` on `henryb` only, and allow Vercel egress in Atlas Network Access.
+
+If Atlas is briefly unreachable during a deployment, the build fails fast after retrying;
+redeploy once connectivity is restored.
+
+## Database workflow
+
+```bash
+npm install
+npm run db:extract   # data/projectsData.js -> data/projects.seed.json (155 records)
+npm run db:seed      # idempotent upsert of 11 categories + 155 projects by imageUrl
+npm run db:verify    # acceptance checks: counts, featured, duplicates, indexes
+npm run dev
+```
+
+Seeding prints the target database and existing collection counts first, only writes documents
+belonging to the seed, and reports `new / updated / unchanged`. Running it twice changes nothing.
+
+## API
+
+`POST /api/inquiries` — the only public write endpoint (Node runtime).
+
+- validates name, email, phone and message server-side; rejects malformed JSON and oversized bodies
+- honeypot field (`website`) silently drops bots
+- persistent rate limit: 5 submissions per client per 10 minutes, stored in MongoDB and
+  auto-expired by a TTL index (a managed limiter such as Upstash or the Vercel Firewall can be
+  layered in front without changing the route)
+- writes to `inquiries` with `status: "new"` and returns 201 on success
+- there is no public read endpoint — inquiries are managed in Atlas Data Explorer
+
+## Scripts
+
+```bash
+npm run dev · npm run build · npm start · npm run lint
+npm run db:extract · npm run db:seed · npm run db:verify
+```
+
+## Notes
+
+- No admin dashboard or authentication yet — records are managed in Atlas Data Explorer.
+- The contact form stores enquiries; email notifications are a later phase.
+- `NEXT_PUBLIC_SITE_URL` only affects canonical URLs, `sitemap.xml` and `robots.txt`.

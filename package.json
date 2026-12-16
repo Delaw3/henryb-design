@@ -8,10 +8,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "db:extract": "node scripts/db-extract.mjs",
+    "db:seed": "node --env-file=.env.local scripts/db-seed.mjs",
+    "db:verify": "node --env-file=.env.local scripts/db-verify.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.24.10",
+    "mongoose": "^9.13.6",
     "next": "^16.5.1",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
